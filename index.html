@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="户外产品选型助手 Dify RAG 工作流演示：结构化表单、知识检索、商品样本与选型建议。" />
-<title>户外产品选型助手 · Dify 工作流 Demo</title>
+<meta name="description" content="户外产品选型助手：根据场景、预算、气候和需求获取装备选购建议，商品数据为演示样本。" />
+<title>户外产品选型助手</title>
 <style>
 :root{
   --green:#1f6f4a; --green2:#2f8f63; --dark:#10241c; --ink:#1d2b25; --muted:#66756d;
@@ -95,54 +95,88 @@ li{margin:5px 0}
 @media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr;margin-top:-24px}.detail-grid{grid-template-columns:1fr}.footer{text-align:center}}
 @media(max-width:560px){.metric-grid{grid-template-columns:1fr}}
 
+
+:root{
+  --green:#557568;
+  --green2:#719181;
+  --dark:#2b3a34;
+  --ink:#28332e;
+  --muted:#738079;
+  --line:#e3e8e4;
+  --bg:#f4f6f3;
+  --card:#ffffff;
+  --soft:#eef3ef;
+  --amber:#b9915c;
+  --red:#9a5b52;
+  --shadow:0 18px 45px rgba(38,53,47,.08);
+}
+body{background:var(--bg);color:var(--ink)}
+.hero{background:linear-gradient(135deg,#2b3a34 0%,#4e6b5e 58%,#789184 100%);padding:46px 24px 48px}
+.hero h1{font-weight:800;letter-spacing:-.015em;font-size:34px}
+.hero p{color:rgba(255,255,255,.82)}
+.badge{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.18);color:rgba(255,255,255,.9)}
+.tech-tag{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.18);color:rgba(255,255,255,.86)}
+.tabs,.metric-grid,.pipeline,.query-box,.chunk{display:none!important}
+.panel{border-radius:24px;border-color:#e4e9e5;box-shadow:0 20px 52px rgba(38,53,47,.08);padding:26px}
+.grid{gap:22px}
+.form-card,.result-card{border-radius:22px;border-color:#e4e9e5;box-shadow:0 14px 38px rgba(38,53,47,.055)}
+.form-card{padding:22px}
+label{color:#43514a;font-weight:700}
+select,textarea,input{border-color:#dce3de;border-radius:13px;background:#fdfefd;transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+select:hover,textarea:hover,input:hover{border-color:#c6d2ca}
+select:focus,textarea:focus,input:focus{border-color:#86a393;box-shadow:0 0 0 4px rgba(113,145,129,.14);background:#fff}
+button.primary{
+  border:0;border-radius:15px;padding:14px 18px;
+  background:linear-gradient(135deg,#527365 0%,#719181 100%);
+  color:#fff;font-size:15px;font-weight:800;letter-spacing:.04em;
+  box-shadow:0 12px 26px rgba(74,105,91,.20);
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,filter .22s ease,background .22s ease;
+}
+button.primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 17px 34px rgba(74,105,91,.25);filter:saturate(.92)}
+button.primary:active:not(:disabled){transform:translateY(0) scale(.995);box-shadow:0 9px 20px rgba(74,105,91,.18)}
+button.primary:focus-visible{outline:3px solid rgba(113,145,129,.28);outline-offset:3px}
+button.primary:disabled{opacity:.68;cursor:wait;box-shadow:none}
+.notice{background:#f7f3ec;border-color:#e7dcc9;color:#756247;border-radius:15px}
+.advice{background:#f0f5f1;border-left-color:#789184;border-radius:0 16px 16px 0}
+.product{border-color:#e4e9e5;border-radius:18px;box-shadow:0 8px 22px rgba(38,53,47,.045);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.product:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(38,53,47,.08);border-color:#d3ded7}
+.price{color:var(--red)}
+.tag.product{background:#f4ece5;color:#8a604d}
+.footer{border-top-color:#e3e8e4;color:#7b8780}
+.footer a{color:#527365}
+@media(max-width:900px){.hero{padding:38px 20px 40px}.hero h1{font-size:28px}.panel{padding:18px;border-radius:20px}.form-card,.result-card{border-radius:18px}}
+
 </style>
 </head>
 <body>
 <header class="hero">
   <div class="wrap">
-    <h1>户外产品选型助手 · Dify 工作流 Demo</h1>
-    <p>模拟“结构化表单 → 代码拼接检索词 → 知识库检索 → LLM 生成建议”的完整流程。当前网页为前端演示，商品与规则均来自本地 CSV 样本；正式 Dify 工作流由大模型节点生成自然语言结果。</p>
-    <div class="eyebrow">户外内容运营 × AI 工作流作品集</div>
+    <h1>户外产品选型助手</h1>
+    <p>选择装备品类、出行场景、经验、预算和气候，获取更贴合你的户外装备选购建议。当前页面商品为虚构演示数据，仅供体验。</p>
     <div class="badges">
-      <span class="badge">● 24 条虚构商品样本</span>
-      <span class="badge">● 12 条选型规则</span>
-      <span class="badge">● Dify RAG 工作流</span>
-      <span class="badge">● 非迪卡侬官方数据</span>
+      <span class="badge">场景化推荐</span>
+      <span class="badge">预算与气候匹配</span>
+      <span class="badge">新手友好</span>
+      <span class="badge">演示数据</span>
     </div>
     <div class="tag-cloud">
-      <span class="tech-tag">Dify</span>
-      <span class="tech-tag">RAG</span>
-      <span class="tech-tag">知识库检索</span>
-      <span class="tech-tag">结构化表单</span>
-      <span class="tech-tag">代码节点</span>
-      <span class="tech-tag">LLM Context</span>
-      <span class="tech-tag">户外装备选型</span>
-      <span class="tech-tag">内容运营作品集</span>
-      <span class="tech-tag">虚构演示数据</span>
-      <span class="tech-tag">GitHub Pages</span>
+      <span class="tech-tag">徒步鞋</span>
+      <span class="tech-tag">背包</span>
+      <span class="tech-tag">冲锋衣</span>
+      <span class="tech-tag">帐篷</span>
+      <span class="tech-tag">露营</span>
+      <span class="tech-tag">多雨</span>
+      <span class="tech-tag">低温</span>
+      <span class="tech-tag">预算匹配</span>
     </div>
   </div>
 </header>
 
-<section class="wrap metric-grid">
-  <div class="metric"><div class="k">工作流节点</div><div class="v">5</div><div class="s">开始 · 代码 · 检索 · LLM · 输出</div></div>
-  <div class="metric"><div class="k">输入字段</div><div class="v">6</div><div class="s">品类 / 场景 / 经验 / 预算 / 气候 / 需求</div></div>
-  <div class="metric"><div class="k">规则知识</div><div class="v">12</div><div class="s">覆盖 5 类装备与 2 条通用规则</div></div>
-  <div class="metric"><div class="k">商品样本</div><div class="v">24</div><div class="s">徒步鞋 6 · 背包 6 · 冲锋衣 5 · 帐篷 4 · 服装 3</div></div>
-</section>
-
-<main class="wrap">
-  <div class="tabs">
-    <button class="tab active" data-tab="demo">选型演示</button>
-    <button class="tab" data-tab="details">项目详情</button>
-    <button class="tab" data-tab="workflow">工作流说明</button>
-  </div>
-
-  <section id="demo" class="panel active">
+<main class="wrap"><section id="demo" class="panel active">
     <div class="grid">
       <form class="form-card" id="form">
         <h3 style="margin:0">用户输入</h3>
-        <div class="hint">对应 Dify「开始」节点字段</div>
+        <div class="hint">带 * 为必选项</div>
 
         <label>装备品类 *</label>
         <select name="category" required>
@@ -172,155 +206,29 @@ li{margin:5px 0}
         <label>补充需求</label>
         <textarea name="user_need" placeholder="例如：担心下雨和负重，希望轻便、能装、有防雨罩"></textarea>
 
-        <button class="primary" type="submit" id="runBtn">运行选型工作流</button>
-        <div class="hint">演示版不会调用真实模型或外部商品 API。</div>
+        <button class="primary" type="submit" id="runBtn">生成选型建议</button>
+        <div class="hint">提交后将根据你的选择生成演示建议。</div>
       </form>
 
       <section class="result-card" id="result">
-        <div class="pipeline" id="pipeline">
-          <div class="step"><b>1 开始</b>表单字段</div>
-          <div class="step"><b>2 代码</b>拼接 query</div>
-          <div class="step"><b>3 知识检索</b>CSV 命中</div>
-          <div class="step"><b>4 LLM</b>生成建议</div>
-          <div class="step"><b>5 输出</b>结构化结果</div>
-        </div>
         <div id="emptyState">
-          <div class="notice">请在左侧选择场景并运行。演示会展示检索词、命中的知识库片段、商品候选和选型建议。</div>
-          <div class="section-title"><span class="dot"></span>演示边界</div>
+          <div class="notice">请选择左侧需求，点击“生成选型建议”。</div>
+          <div class="section-title"><span class="dot"></span>使用提示</div>
           <ul>
-            <li>商品名称、价格、重量、参数均为<strong>虚构演示数据</strong>，不代表迪卡侬或任何真实品牌。</li>
-            <li>正式 Dify 工作流可接入真实模型、Embedding 模型、官方商品链接或合法第三方数据。</li>
-            <li>价格、库存、尺码、防水参数和售后政策需以品牌官方渠道为准。</li>
+            <li>先确定出行场景和气候，再选择预算与装备品类。</li>
+            <li>商品名称、价格和参数均为<strong>虚构演示数据</strong>，不代表真实品牌或库存。</li>
+            <li>实际购买前请核对官方参数、尺码、售后和退换政策。</li>
           </ul>
         </div>
         <div id="output" style="display:none"></div>
       </section>
     </div>
   </section>
-
-
-  <section id="details" class="panel">
-    <div class="section-title"><span class="dot"></span>项目背景</div>
-    <div class="detail-grid">
-      <div class="info-card">
-        <h3>为什么做这个 Agent</h3>
-        <p>新手选购户外装备时，容易只看价格、颜色或外观，忽略出行场景、气候、负重、防水、防滑、保暖、尺码和售后等关键因素。不同品类的选型逻辑差异较大，单纯让大模型自由回答，容易给出泛泛建议或编造商品参数。</p>
-        <p>本项目把一次选型咨询拆成“结构化输入 → 检索规则与商品样本 → LLM 结合上下文生成建议”的流程，让推荐过程更可解释、可复核，也能作为户外产品内容运营岗位的作品集 Demo。</p>
-      </div>
-      <div class="info-card">
-        <h3>当前 Demo 的定位</h3>
-        <p>这是一个用于验证 Dify 工作流和内容表达的<strong>个人作品集原型</strong>，不是真实电商导购，也没有接入迪卡侬官方商品 API。</p>
-        <p>网页版使用内置 CSV 数据做前端模拟检索；本地 Dify 工作流使用知识检索节点和大模型节点完成真实编排。两者展示同一套业务流程，但运行引擎不同。</p>
-      </div>
-    </div>
-
-    <div class="section-title"><span class="dot"></span>选型维度与字段设计</div>
-    <table class="table mini-table">
-      <thead><tr><th>字段</th><th>输入类型</th><th>采集内容</th><th>在工作流中的作用</th></tr></thead>
-      <tbody>
-        <tr><td>category</td><td>下拉选择</td><td>背包、徒步鞋、冲锋衣、帐篷、服装、其他</td><td>限定商品和规则范围，避免跨品类误推荐。</td></tr>
-        <tr><td>scene</td><td>下拉选择</td><td>单日徒步、2-3 天徒步、多日穿越、露营、登山、跑步</td><td>匹配场景化装备要求，如负重、支撑、防风和容量。</td></tr>
-        <tr><td>level</td><td>下拉选择</td><td>新手、有一定经验、资深</td><td>调整建议复杂度，新手优先安全、易上手和试穿试用。</td></tr>
-        <tr><td>budget</td><td>下拉选择</td><td>500 元以内、500–1500 元、1500–3000 元、3000 元以上</td><td>过滤价格带；预算内无匹配时提示调整条件。</td></tr>
-        <tr><td>climate</td><td>下拉选择</td><td>多雨、高海拔低温、湿热、戈壁干燥、强风、不确定</td><td>匹配防水、保暖、透气、防风、耐磨等关键词。</td></tr>
-        <tr><td>user_need</td><td>多行文本</td><td>轻便、能装、防雨、防滑、保暖、负重等补充诉求</td><td>补充结构化选项无法覆盖的个性化需求。</td></tr>
-      </tbody>
-    </table>
-
-    <div class="section-title"><span class="dot"></span>Dify 工作流画布</div>
-    <img class="shot" src="assets/dify-workflow.png" alt="户外产品选型助手 Dify 工作流截图" loading="lazy" />
-    <div class="shot-cap">本地 Dify 实际编排：开始 / 用户输入 → 代码执行 → 知识检索 → LLM → 输出</div>
-
-    <div class="section-title"><span class="dot"></span>关键设计</div>
-    <div class="detail-grid">
-      <div class="info-card">
-        <h3>1. 结构化输入，减少漏项</h3>
-        <p>把模糊的“我想买户外装备”拆成 6 个字段，既能让代码节点稳定拼接检索词，也能让后续评测按场景、预算和气候分组。</p>
-      </div>
-      <div class="info-card">
-        <h3>2. 检索与生成分离</h3>
-        <p>知识检索先召回规则和商品片段，LLM 只基于上下文组织建议；相比完全自由生成，更容易控制参数编造和口径漂移。</p>
-      </div>
-      <div class="info-card">
-        <h3>3. 过程可追溯</h3>
-        <p>网页 Demo 展示 query_text、命中片段 ID、商品参数和评分；面试时可以说明每一条建议来自哪类规则或样本。</p>
-      </div>
-      <div class="info-card">
-        <h3>4. 数据口径诚实</h3>
-        <p>商品全部标注为虚构演示数据，不冒充迪卡侬或淘宝真实商品；正式落地时需替换为授权数据、官方 API 或可复核的公开信息。</p>
-      </div>
-    </div>
-
-    <div class="section-title"><span class="dot"></span>建议测试用例（用于后续补评测记录）</div>
-    <table class="table mini-table">
-      <thead><tr><th>测试场景</th><th>输入重点</th><th>预期观察</th></tr></thead>
-      <tbody>
-        <tr><td>新手多雨单日徒步</td><td>徒步鞋 / 单日徒步 / 新手 / 500 元以内 / 多雨</td><td>应命中防滑、防水、鞋头保护、尺码和磨合提示，而不是只推荐外观。</td></tr>
-        <tr><td>多日穿越背包</td><td>背包 / 多日穿越 / 有经验 / 500–1500 元 / 补充负重与容量</td><td>应关注背负系统、腰带、容量、外挂、重量和打包方式。</td></tr>
-        <tr><td>低温露营帐篷</td><td>帐篷 / 露营 / 高海拔低温 / 1500–3000 元</td><td>应提示季节帐、抗风、保暖、地钉风绳和营地环境核实。</td></tr>
-        <tr><td>预算不足兜底</td><td>帐篷 / 露营 / 500 元以内</td><td>若预算内无合适样本，应明确提示预算不足或展示接近款，不能伪装成精确匹配。</td></tr>
-      </tbody>
-    </table>
-
-    <div class="section-title"><span class="dot"></span>技术栈与标签</div>
-    <div class="pill-list">
-      <span class="pill">Dify 工作流</span><span class="pill">Doubao-Seed-2.2-turbo</span><span class="pill">CSV 知识库</span>
-      <span class="pill">经济模式检索</span><span class="pill">代码节点</span><span class="pill">LLM 上下文变量</span>
-      <span class="pill">RAG 原型</span><span class="pill">原生 HTML / CSS / JavaScript</span><span class="pill">GitHub Pages</span>
-      <span class="pill">内容运营选题</span><span class="pill">户外装备知识整理</span>
-    </div>
-
-    <div class="section-title"><span class="dot"></span>已知限制</div>
-    <ul>
-      <li>商品数据为 24 条合成样本，价格、重量、容量、防水参数和品牌均不代表真实商品。</li>
-      <li>当前静态网页用前端规则模拟召回与排序，不等同于 Dify 知识库的实际检索引擎。</li>
-      <li>未接入迪卡侬中国官方商品搜索、价格、库存或 API；第三方抓取存在合规、稳定性和准确性风险。</li>
-      <li>尚未形成大样本评测集，后续可补充多组测试、badcase 分类、命中率和答案一致性记录。</li>
-      <li>真实购买前仍需核对官方页面、门店试穿试背、尺码表、退换政策和售后条款。</li>
-    </ul>
-
-    <div class="section-title"><span class="dot"></span>仓库目录</div>
-    <div class="code-block">outdoor-product-agent/
-├── index.html                         # 单文件交互 Demo
-├── README.md                          # 项目说明与使用边界
-├── assets/
-│   └── dify-workflow.png              # Dify 工作流截图
-└── knowledge/
-    ├── 户外装备选型规则知识库.csv       # 12 条通用选型规则
-    └── 户外装备商品演示数据_虚构样本.csv # 24 条合成商品样本</div>
-  </section>
-
-  <section id="workflow" class="panel">
-    <div class="section-title"><span class="dot"></span>Dify 节点结构</div>
-    <table class="table">
-      <thead><tr><th>节点</th><th>配置</th><th>作用</th></tr></thead>
-      <tbody>
-        <tr><td>开始 / 用户输入</td><td>category、scene、level、budget、climate、user_need</td><td>收集装备选型所需的结构化信息。</td></tr>
-        <tr><td>代码执行</td><td>输出 query_text，String</td><td>把表单字段拼接成知识检索词。</td></tr>
-        <tr><td>知识检索</td><td>经济模式；商品演示库 + 选型规则库</td><td>从 CSV 知识库召回商品和规则片段。</td></tr>
-        <tr><td>LLM</td><td>上下文引用 知识检索 / result</td><td>基于检索结果生成需求判断、推荐理由和核实提示。</td></tr>
-        <tr><td>输出</td><td>answer = LLM.text</td><td>返回最终选型建议。</td></tr>
-      </tbody>
-    </table>
-
-    <div class="section-title"><span class="dot"></span>检索词拼接逻辑</div>
-    <div class="code">values = [category, scene, level, budget, climate, user_need]
-query_text = " ".join([value for value in values if value])</div>
-
-    <div class="section-title"><span class="dot"></span>知识库文件</div>
-    <ul>
-      <li><strong>户外装备选型规则知识库.csv</strong>：12 条通用选型规则，覆盖徒步鞋、背包、冲锋衣、帐篷、气候、预算和售后。</li>
-      <li><strong>户外装备商品演示数据_虚构样本.csv</strong>：24 条合成商品样本，仅用于验证工作流。</li>
-    </ul>
-
-    <div class="notice">面试或简历中应表述为“基于虚构样本完成 RAG 工作流原型验证”，不要表述为“已接入迪卡侬官方商品库”。</div>
-  </section>
 </main>
 
 <footer class="footer">
-  <p><strong>数据说明：</strong>本项目商品均为虚构演示数据，仅用于验证 Dify 工作流和交互原型；不代表迪卡侬或任何真实品牌、价格、库存、参数与售后政策。</p>
-  <p><strong>项目链接：</strong><a href="https://github.com/2366784925/outdoor-product-agent" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://2366784925.github.io/outdoor-product-agent/" target="_blank" rel="noopener">GitHub Pages 在线 Demo</a></p>
-  <p>户外产品内容运营实习作品集 · Dify RAG 工作流原型 · 静态页面数据内联，可直接打开。</p>
+  <p>商品与参数均为虚构演示数据，不代表真实品牌、价格、库存或售后信息；购买前请以品牌官方渠道为准。</p>
+  <p><a href="https://github.com/2366784925/outdoor-product-agent" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://2366784925.github.io/outdoor-product-agent/" target="_blank" rel="noopener">在线 Demo</a></p>
 </footer>
 
 <script>
@@ -415,25 +323,22 @@ function setStep(n){
 }
 function delay(ms){ return new Promise(r => setTimeout(r,ms)); }
 
-$("#form").addEventListener("submit", async e => {
+$("#form").addEventListener("submit", e => {
   e.preventDefault();
   const fd = new FormData(e.target);
   const f = Object.fromEntries(fd.entries());
   const btn = $("#runBtn");
-  btn.disabled = true; btn.textContent = "正在运行工作流...";
+  btn.disabled = true; btn.textContent = "正在生成建议...";
   $("#emptyState").style.display = "none";
   $("#output").style.display = "block";
-  $("#output").innerHTML = `<div class="notice">工作流执行中：正在拼接查询词、检索 CSV 知识库并生成演示结果。</div>`;
-  setStep(0); await delay(260);
+  $("#output").innerHTML = `<div class="notice">正在根据你的选择生成建议…</div>`;
   const queryText = [f.category,f.scene,f.level,f.budget,f.climate,f.user_need].filter(Boolean).join(" ");
-  setStep(1); await delay(320);
   const hits = retrieve(f);
-  setStep(2); await delay(420);
   const rec = recommendProducts(f);
-  setStep(3); await delay(420);
-  setStep(4);
-  render(f, queryText, hits, rec);
-  btn.disabled = false; btn.textContent = "重新运行选型工作流";
+  window.setTimeout(() => {
+    render(f, queryText, hits, rec);
+    btn.disabled = false; btn.textContent = "重新生成建议";
+  }, 180);
 });
 
 function render(f, queryText, hits, rec){
@@ -468,24 +373,18 @@ function render(f, queryText, hits, rec){
   }[f.climate] || "先确认路线、天气和负重，再确定装备参数。";
 
   $("#output").innerHTML = `
-    <div class="section-title"><span class="dot"></span>一、需求判断</div>
+    <div class="section-title"><span class="dot"></span>需求判断</div>
     <div class="advice">
-      用户选择 <strong>${esc(f.category)}</strong>，场景为 <strong>${esc(f.scene)}</strong>，经验为 <strong>${esc(f.level)}</strong>，预算 <strong>${esc(f.budget)}</strong>，主要气候为 <strong>${esc(f.climate)}</strong>。
-      ${f.user_need ? `补充诉求：${esc(f.user_need)}。` : ""}
-      <br>当前演示基于 CSV 样本做关键词召回与规则匹配，不代表真实库存或官方推荐。
+      根据你的选择，优先关注 <strong>${esc(f.category)}</strong> 在 <strong>${esc(f.scene)}</strong> 场景下的适配表现，经验水平为 <strong>${esc(f.level)}</strong>，预算区间为 <strong>${esc(f.budget)}</strong>，主要气候为 <strong>${esc(f.climate)}</strong>。
+      ${f.user_need ? `补充需求：${esc(f.user_need)}。` : ""}
+      <br>以下建议基于演示样本与通用选型规则整理，不代表真实库存或官方推荐。
     </div>
 
-    <div class="section-title"><span class="dot"></span>二、代码节点生成的 query_text</div>
-    <div class="query-box">${esc(queryText)}</div>
-
-    <div class="section-title"><span class="dot"></span>三、知识检索命中片段（Top ${hits.length}）</div>
-    ${chunks}
-
-    <div class="section-title"><span class="dot"></span>四、候选商品（虚构演示数据）</div>
-    ${rec.relaxed ? `<div class="notice">当前预算区间内没有完全匹配的虚构商品，以下展示接近候选；正式版应提示用户调整预算或筛选条件。</div>` : ""}
+    <div class="section-title"><span class="dot"></span>候选商品（演示数据）</div>
+    ${rec.relaxed ? `<div class="notice">当前预算区间内没有完全匹配的演示商品，以下展示接近候选，建议调整预算或筛选条件。</div>` : ""}
     <div class="product-grid">${productCards || "<div class='muted'>没有匹配商品，请调整品类或预算。</div>"}</div>
 
-    <div class="section-title"><span class="dot"></span>五、选型建议</div>
+    <div class="section-title"><span class="dot"></span>选型建议</div>
     <ul>
       <li><strong>气候适配：</strong>${esc(climateAdvice)}</li>
       <li><strong>背负与尺码：</strong>背包/鞋服需核对躯干长度、腰围、鞋楦和尺码表，尽量线下试背、试穿。</li>
@@ -493,8 +392,8 @@ function render(f, queryText, hits, rec){
       <li><strong>参数核实：</strong>价格、库存、重量、容量、防水指数、售后和退换政策以品牌官方页面或门店为准。</li>
     </ul>
 
-    <div class="section-title"><span class="dot"></span>六、数据与合规说明</div>
-    <div class="notice">本页面商品均为合成样本，编号、品牌、价格和参数仅用于验证 Dify 工作流；不得作为真实商品推荐或迪卡侬官方数据引用。正式 Demo 可替换为合法采集或授权的商品数据，并保留来源链接与采集日期。</div>
+    <div class="section-title"><span class="dot"></span>数据说明</div>
+    <div class="notice">本页面商品均为合成演示样本，不代表真实品牌、价格、库存或参数；实际购买前请以品牌官方渠道和门店信息为准。</div>
   `;
 }
 </script>
