@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>户外产品选型助手 · Dify 工作流 Demo</title>
+<style>
+:root{
+  --green:#1f6f4a; --green2:#2f8f63; --dark:#10241c; --ink:#1d2b25; --muted:#66756d;
+  --line:#dfe7e1; --bg:#f4f7f2; --card:#ffffff; --soft:#eef6f0; --amber:#f0a33a; --red:#c94f4f;
+  --shadow:0 18px 45px rgba(16,36,28,.10); --radius:20px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+a{color:var(--green);text-decoration:none}
+.hero{background:radial-gradient(circle at 85% 10%,rgba(240,163,58,.22),transparent 30%),linear-gradient(135deg,#123528 0%,#1f6f4a 62%,#3b9269 100%);color:#fff;padding:42px 24px 54px}
+.wrap{max-width:1180px;margin:0 auto}
+.hero h1{margin:0 0 10px;font-size:34px;letter-spacing:.5px}
+.hero p{margin:0;max-width:820px;color:rgba(255,255,255,.86);font-size:15px}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(255,255,255,.12);font-size:13px}
+.tabs{display:flex;gap:8px;margin:-24px auto 0;position:relative;z-index:2}
+.tab{border:1px solid var(--line);background:#fff;border-radius:14px 14px 0 0;padding:12px 20px;font-weight:700;color:var(--muted);cursor:pointer}
+.tab.active{color:#fff;background:var(--green);border-color:var(--green)}
+.panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:0 var(--radius) var(--radius) var(--radius);box-shadow:var(--shadow);padding:26px}
+.panel.active{display:block}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start}
+.form-card,.result-card{border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+.form-card{padding:20px;position:sticky;top:16px}
+.result-card{padding:22px;min-height:520px}
+label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px;color:#31423a}
+select,textarea,input{width:100%;border:1px solid #cfd9d2;border-radius:12px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink);outline:none}
+select:focus,textarea:focus{border-color:var(--green2);box-shadow:0 0 0 3px rgba(47,143,99,.12)}
+textarea{min-height:84px;resize:vertical}
+button.primary{width:100%;margin-top:18px;border:0;border-radius:13px;padding:13px 16px;background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 10px 22px rgba(31,111,74,.22)}
+button.primary:disabled{opacity:.65;cursor:wait}
+.hint{font-size:12px;color:var(--muted);margin-top:8px}
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:20px}
+.step{border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;font-size:12px;color:var(--muted);background:#fafcf9;position:relative}
+.step b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
+.step.active{border-color:var(--green2);background:var(--soft);color:var(--green);box-shadow:0 0 0 3px rgba(47,143,99,.10)}
+.step.done{border-color:#9cc9b3;background:#f1faf5;color:var(--green)}
+.step:not(:last-child):after{content:"→";position:absolute;right:-10px;top:50%;transform:translateY(-50%);color:#9aaba1;z-index:2}
+.section-title{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:900;margin:22px 0 12px}
+.section-title:first-child{margin-top:0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--green)}
+.muted{color:var(--muted)}
+.notice{border:1px solid #f0d3a1;background:#fff8eb;color:#7a5318;border-radius:14px;padding:12px 14px;font-size:13px;margin-bottom:16px}
+.query-box{background:#10241c;color:#d9f3e5;border-radius:14px;padding:13px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;white-space:pre-wrap;word-break:break-all}
+.chunk{border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:10px 0;background:#fbfdfb}
+.chunk-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:7px;font-size:12px}
+.tag{display:inline-block;border-radius:999px;padding:3px 9px;font-weight:800;font-size:12px;background:var(--soft);color:var(--green)}
+.tag.product{background:#fff1df;color:#9a5b12}
+.score{color:var(--muted);font-variant-numeric:tabular-nums}
+.chunk pre{white-space:pre-wrap;word-break:break-word;margin:0;font-family:inherit;font-size:12.5px;color:#34443c}
+.product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.product{border:1px solid var(--line);border-radius:16px;padding:14px;background:linear-gradient(180deg,#fff,#fbfdfb)}
+.product h4{margin:0 0 6px;font-size:15px;line-height:1.45}
+.price{color:var(--red);font-size:20px;font-weight:900;margin:6px 0}
+.meta{font-size:12px;color:var(--muted);display:grid;gap:3px;margin:8px 0}
+.features{font-size:12.5px;color:#31423a;border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.advice{border-left:4px solid var(--green2);background:var(--soft);border-radius:0 14px 14px 0;padding:13px 15px;margin:10px 0}
+ul{padding-left:21px}
+li{margin:5px 0}
+.table{width:100%;border-collapse:collapse;font-size:14px;overflow:hidden;border-radius:14px}
+.table th,.table td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+.table th{background:var(--soft);color:#244837}
+.code{background:#10241c;color:#d9f3e5;border-radius:14px;padding:14px;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;white-space:pre}
+.footer{text-align:center;color:var(--muted);font-size:12px;padding:28px 16px 40px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.form-card{position:static}.product-grid{grid-template-columns:1fr}.pipeline{grid-template-columns:1fr 1fr}.step:not(:last-child):after{display:none}.hero h1{font-size:27px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>户外产品选型助手 · Dify 工作流 Demo</h1>
+    <p>模拟“结构化表单 → 代码拼接检索词 → 知识库检索 → LLM 生成建议”的完整流程。当前网页为前端演示，商品与规则均来自本地 CSV 样本；正式 Dify 工作流由大模型节点生成自然语言结果。</p>
+    <div class="badges">
+      <span class="badge">● 24 条虚构商品样本</span>
+      <span class="badge">● 12 条选型规则</span>
+      <span class="badge">● 经济模式关键词检索</span>
+      <span class="badge">● 非迪卡侬官方数据</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tabs">
+    <button class="tab active" data-tab="demo">选型演示</button>
+    <button class="tab" data-tab="workflow">工作流说明</button>
+  </div>
+
+  <section id="demo" class="panel active">
+    <div class="grid">
+      <form class="form-card" id="form">
+        <h3 style="margin:0">用户输入</h3>
+        <div class="hint">对应 Dify「开始」节点字段</div>
+
+        <label>装备品类 *</label>
+        <select name="category" required>
+          <option>背包</option><option>徒步鞋</option><option>冲锋衣</option><option>帐篷</option><option>服装</option><option>其他</option>
+        </select>
+
+        <label>出行场景 *</label>
+        <select name="scene" required>
+          <option>单日徒步</option><option>2-3天徒步</option><option>多日穿越</option><option>露营</option><option>登山</option><option>跑步</option>
+        </select>
+
+        <label>户外经验</label>
+        <select name="level">
+          <option>新手</option><option>有一定经验</option><option>资深</option>
+        </select>
+
+        <label>预算区间</label>
+        <select name="budget">
+          <option>500元以内</option><option>500–1500元</option><option>1500–3000元</option><option>3000元以上</option>
+        </select>
+
+        <label>主要气候</label>
+        <select name="climate">
+          <option>多雨</option><option>高海拔低温</option><option>湿热</option><option>戈壁干燥</option><option>强风</option><option>不确定</option>
+        </select>
+
+        <label>补充需求</label>
+        <textarea name="user_need" placeholder="例如：担心下雨和负重，希望轻便、能装、有防雨罩"></textarea>
+
+        <button class="primary" type="submit" id="runBtn">运行选型工作流</button>
+        <div class="hint">演示版不会调用真实模型或外部商品 API。</div>
+      </form>
+
+      <section class="result-card" id="result">
+        <div class="pipeline" id="pipeline">
+          <div class="step"><b>1 开始</b>表单字段</div>
+          <div class="step"><b>2 代码</b>拼接 query</div>
+          <div class="step"><b>3 知识检索</b>CSV 命中</div>
+          <div class="step"><b>4 LLM</b>生成建议</div>
+          <div class="step"><b>5 输出</b>结构化结果</div>
+        </div>
+        <div id="emptyState">
+          <div class="notice">请在左侧选择场景并运行。演示会展示检索词、命中的知识库片段、商品候选和选型建议。</div>
+          <div class="section-title"><span class="dot"></span>演示边界</div>
+          <ul>
+            <li>商品名称、价格、重量、参数均为<strong>虚构演示数据</strong>，不代表迪卡侬或任何真实品牌。</li>
+            <li>正式 Dify 工作流可接入真实模型、Embedding 模型、官方商品链接或合法第三方数据。</li>
+            <li>价格、库存、尺码、防水参数和售后政策需以品牌官方渠道为准。</li>
+          </ul>
+        </div>
+        <div id="output" style="display:none"></div>
+      </section>
+    </div>
+  </section>
+
+  <section id="workflow" class="panel">
+    <div class="section-title"><span class="dot"></span>Dify 节点结构</div>
+    <table class="table">
+      <thead><tr><th>节点</th><th>配置</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>开始 / 用户输入</td><td>category、scene、level、budget、climate、user_need</td><td>收集装备选型所需的结构化信息。</td></tr>
+        <tr><td>代码执行</td><td>输出 query_text，String</td><td>把表单字段拼接成知识检索词。</td></tr>
+        <tr><td>知识检索</td><td>经济模式；商品演示库 + 选型规则库</td><td>从 CSV 知识库召回商品和规则片段。</td></tr>
+        <tr><td>LLM</td><td>上下文引用 知识检索 / result</td><td>基于检索结果生成需求判断、推荐理由和核实提示。</td></tr>
+        <tr><td>输出</td><td>answer = LLM.text</td><td>返回最终选型建议。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-title"><span class="dot"></span>检索词拼接逻辑</div>
+    <div class="code">values = [category, scene, level, budget, climate, user_need]
+query_text = " ".join([value for value in values if value])</div>
+
+    <div class="section-title"><span class="dot"></span>知识库文件</div>
+    <ul>
+      <li><strong>户外装备选型规则知识库.csv</strong>：12 条通用选型规则，覆盖徒步鞋、背包、冲锋衣、帐篷、气候、预算和售后。</li>
+      <li><strong>户外装备商品演示数据_虚构样本.csv</strong>：24 条合成商品样本，仅用于验证工作流。</li>
+    </ul>
+
+    <div class="notice">面试或简历中应表述为“基于虚构样本完成 RAG 工作流原型验证”，不要表述为“已接入迪卡侬官方商品库”。</div>
+  </section>
+</main>
+
+<div class="footer">户外产品内容运营实习作品集 · 单文件交互 Demo · 数据仅用于流程演示</div>
+
+<script>
+const KB = {"products": [{"product_id": "S001", "brand": "虚构演示品牌A", "product_name": "【虚构演示】轻量防水徒步鞋-01", "category": "徒步鞋", "scene": "单日徒步", "season": "春夏", "climate": "多雨", "price_cny": "399", "official_url": "https://example.com/demo/S001", "weight_g": "780", "capacity_l": "", "waterproof_rating": "演示防水膜", "material": "网布与合成革", "size_options": "39-44", "key_features": "防滑大底；鞋头保护；速干鞋垫", "fit_notes": "标准脚型；宽脚建议试穿", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "S002", "brand": "虚构演示品牌A", "product_name": "【虚构演示】中帮防滑徒步鞋-02", "category": "徒步鞋", "scene": "单日徒步", "season": "四季", "climate": "多雨", "price_cny": "499", "official_url": "https://example.com/demo/S002", "weight_g": "820", "capacity_l": "", "waterproof_rating": "演示防水膜", "material": "合成革与网布", "size_options": "39-45", "key_features": "中帮支撑；深齿防滑；脚踝保护", "fit_notes": "适合新手；建议短距离磨合", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "S003", "brand": "虚构演示品牌A", "product_name": "【虚构演示】负重穿越徒步鞋-03", "category": "徒步鞋", "scene": "多日穿越", "season": "夏秋", "climate": "高海拔低温", "price_cny": "799", "official_url": "https://example.com/demo/S003", "weight_g": "980", "capacity_l": "", "waterproof_rating": "演示防水膜", "material": "耐磨合成革", "size_options": "39-46", "key_features": "支撑稳定；耐磨鞋底；缓冲鞋垫", "fit_notes": "适合负重路线；需提前磨合", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "S004", "brand": "虚构演示品牌A", "product_name": "【虚构演示】透气速干徒步鞋-04", "category": "徒步鞋", "scene": "单日徒步", "season": "春夏", "climate": "湿热", "price_cny": "299", "official_url": "https://example.com/demo/S004", "weight_g": "650", "capacity_l": "", "waterproof_rating": "演示防泼水面料", "material": "透气网布", "size_options": "36-44", "key_features": "轻量；透气；快干", "fit_notes": "不适合长时间暴雨", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "S005", "brand": "虚构演示品牌A", "product_name": "【虚构演示】高帮保暖登山鞋-05", "category": "徒步鞋", "scene": "登山", "season": "秋冬", "climate": "强风", "price_cny": "899", "official_url": "https://example.com/demo/S005", "weight_g": "1050", "capacity_l": "", "waterproof_rating": "演示防水膜", "material": "牛巴戈与织物", "size_options": "39-46", "key_features": "高帮支撑；保暖；强抓地", "fit_notes": "适合低温环境；需磨合", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "S006", "brand": "虚构演示品牌A", "product_name": "【虚构演示】入门轻便徒步鞋-06", "category": "徒步鞋", "scene": "单日徒步", "season": "四季", "climate": "不确定", "price_cny": "359", "official_url": "https://example.com/demo/S006", "weight_g": "720", "capacity_l": "", "waterproof_rating": "演示防泼水面料", "material": "合成革", "size_options": "38-45", "key_features": "性价比；轻量；易打理", "fit_notes": "适合新手入门和城市郊野", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "B001", "brand": "虚构演示品牌B", "product_name": "【虚构演示】单日徒步背包-01", "category": "背包", "scene": "单日徒步", "season": "四季", "climate": "多雨", "price_cny": "199", "official_url": "https://example.com/demo/B001", "weight_g": "650", "capacity_l": "20", "waterproof_rating": "演示防泼水", "material": "尼龙", "size_options": "均码", "key_features": "胸带；腰带；水袋仓；防雨罩", "fit_notes": "适合单日徒步", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "B002", "brand": "虚构演示品牌B", "product_name": "【虚构演示】透气轻量背包-02", "category": "背包", "scene": "单日徒步", "season": "春夏", "climate": "湿热", "price_cny": "259", "official_url": "https://example.com/demo/B002", "weight_g": "580", "capacity_l": "25", "waterproof_rating": "演示防泼水面料", "material": "透气网布与尼龙", "size_options": "均码", "key_features": "背部透气；侧袋；水袋仓", "fit_notes": "适合湿热天气", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "B003", "brand": "虚构演示品牌B", "product_name": "【虚构演示】两到三日徒步背包-03", "category": "背包", "scene": "2-3天徒步", "season": "四季", "climate": "不确定", "price_cny": "499", "official_url": "https://example.com/demo/B003", "weight_g": "1250", "capacity_l": "40", "waterproof_rating": "演示防泼水", "material": "耐磨尼龙", "size_options": "可调躯干", "key_features": "腰带承重；压缩带；外挂点", "fit_notes": "适合2-3天行程", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "B004", "brand": "虚构演示品牌B", "product_name": "【虚构演示】多日穿越重装背包-04", "category": "背包", "scene": "多日穿越", "season": "夏秋", "climate": "高海拔低温", "price_cny": "699", "official_url": "https://example.com/demo/B004", "weight_g": "1550", "capacity_l": "55", "waterproof_rating": "演示防泼水", "material": "耐磨尼龙", "size_options": "可调躯干", "key_features": "框架支撑；睡袋仓；防雨罩", "fit_notes": "适合较重负重", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "B005", "brand": "虚构演示品牌B", "product_name": "【虚构演示】露营分区背包-05", "category": "背包", "scene": "露营", "season": "四季", "climate": "不确定", "price_cny": "329", "official_url": "https://example.com/demo/B005", "weight_g": "980", "capacity_l": "35", "waterproof_rating": "演示防泼水", "material": "涤纶", "size_options": "均码", "key_features": "分区收纳；睡袋仓；腰带", "fit_notes": "适合露营装备收纳", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "B006", "brand": "虚构演示品牌B", "product_name": "【虚构演示】城市郊野双肩包-06", "category": "背包", "scene": "单日徒步", "season": "秋冬", "climate": "强风", "price_cny": "229", "official_url": "https://example.com/demo/B006", "weight_g": "700", "capacity_l": "18", "waterproof_rating": "演示防泼水", "material": "尼龙", "size_options": "均码", "key_features": "反光条；胸带；防雨罩", "fit_notes": "适合城市到郊野路线", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "J001", "brand": "虚构演示品牌C", "product_name": "【虚构演示】轻量防雨冲锋衣-01", "category": "冲锋衣", "scene": "单日徒步", "season": "春夏", "climate": "多雨", "price_cny": "299", "official_url": "https://example.com/demo/J001", "weight_g": "480", "capacity_l": "", "waterproof_rating": "演示防水透湿膜", "material": "聚酯纤维", "size_options": "S-XL", "key_features": "压胶；可调节帽檐；透气", "fit_notes": "建议搭配薄保暖中层", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "J002", "brand": "虚构演示品牌C", "product_name": "【虚构演示】全压胶冲锋衣-02", "category": "冲锋衣", "scene": "单日徒步", "season": "四季", "climate": "多雨", "price_cny": "459", "official_url": "https://example.com/demo/J002", "weight_g": "560", "capacity_l": "", "waterproof_rating": "演示防水透湿膜", "material": "尼龙", "size_options": "S-XXL", "key_features": "全压胶；防水拉链；可调袖口", "fit_notes": "适合新手和雨天徒步", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "J003", "brand": "虚构演示品牌C", "product_name": "【虚构演示】高海拔防风冲锋衣-03", "category": "冲锋衣", "scene": "登山", "season": "秋冬", "climate": "高海拔低温", "price_cny": "899", "official_url": "https://example.com/demo/J003", "weight_g": "720", "capacity_l": "", "waterproof_rating": "演示防水透湿膜", "material": "耐磨尼龙", "size_options": "S-XXL", "key_features": "防风；帽围调节；大容量口袋", "fit_notes": "需搭配保暖层", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "J004", "brand": "虚构演示品牌C", "product_name": "【虚构演示】穿越轻量冲锋衣-04", "category": "冲锋衣", "scene": "多日穿越", "season": "春秋", "climate": "强风", "price_cny": "699", "official_url": "https://example.com/demo/J004", "weight_g": "650", "capacity_l": "", "waterproof_rating": "演示防水透湿膜", "material": "尼龙", "size_options": "S-XL", "key_features": "轻量；可收纳；压胶", "fit_notes": "适合多日穿越", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "J005", "brand": "虚构演示品牌C", "product_name": "【虚构演示】湿热透气冲锋衣-05", "category": "冲锋衣", "scene": "露营", "season": "四季", "climate": "湿热", "price_cny": "359", "official_url": "https://example.com/demo/J005", "weight_g": "520", "capacity_l": "", "waterproof_rating": "演示防泼水面料", "material": "聚酯纤维", "size_options": "S-XL", "key_features": "透气；速干；防晒", "fit_notes": "不适合极端暴雨", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "T001", "brand": "虚构演示品牌D", "product_name": "【虚构演示】双人防雨露营帐篷-01", "category": "帐篷", "scene": "露营", "season": "春夏", "climate": "多雨", "price_cny": "599", "official_url": "https://example.com/demo/T001", "weight_g": "2600", "capacity_l": "", "waterproof_rating": "演示防水帐布", "material": "帐布与玻纤帐杆", "size_options": "2人", "key_features": "双层结构；防雨；通风", "fit_notes": "适合新手露营", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "T002", "brand": "虚构演示品牌D", "product_name": "【虚构演示】高海拔抗风帐篷-02", "category": "帐篷", "scene": "露营", "season": "四季", "climate": "高海拔低温", "price_cny": "1299", "official_url": "https://example.com/demo/T002", "weight_g": "3200", "capacity_l": "", "waterproof_rating": "演示防水防风帐布", "material": "帐布与铝杆", "size_options": "2人", "key_features": "抗风；雪裙；铝杆", "fit_notes": "适合低温和大风环境", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "T003", "brand": "虚构演示品牌D", "product_name": "【虚构演示】单人轻量穿越帐篷-03", "category": "帐篷", "scene": "多日穿越", "season": "夏秋", "climate": "不确定", "price_cny": "899", "official_url": "https://example.com/demo/T003", "weight_g": "1800", "capacity_l": "", "waterproof_rating": "演示防水帐布", "material": "轻量帐布", "size_options": "1人", "key_features": "轻量；收纳小；地钉风绳", "fit_notes": "适合徒步穿越", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "T004", "brand": "虚构演示品牌D", "product_name": "【虚构演示】三人通风露营帐篷-04", "category": "帐篷", "scene": "露营", "season": "春夏", "climate": "湿热", "price_cny": "499", "official_url": "https://example.com/demo/T004", "weight_g": "2400", "capacity_l": "", "waterproof_rating": "演示防泼水帐布", "material": "透气帐布", "size_options": "3人", "key_features": "大空间；纱窗；通风", "fit_notes": "适合家庭或结伴露营", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "C001", "brand": "虚构演示品牌E", "product_name": "【虚构演示】速干短袖上衣-01", "category": "服装", "scene": "单日徒步", "season": "春夏", "climate": "湿热", "price_cny": "99", "official_url": "https://example.com/demo/C001", "weight_g": "180", "capacity_l": "", "waterproof_rating": "不适用", "material": "速干聚酯纤维", "size_options": "S-XXL", "key_features": "透气；快干；防晒", "fit_notes": "可作为贴身层", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "C002", "brand": "虚构演示品牌E", "product_name": "【虚构演示】保暖抓绒中层-02", "category": "服装", "scene": "登山", "season": "秋冬", "climate": "高海拔低温", "price_cny": "199", "official_url": "https://example.com/demo/C002", "weight_g": "380", "capacity_l": "", "waterproof_rating": "不适用", "material": "摇粒绒", "size_options": "S-XL", "key_features": "保暖；轻量；可作中层", "fit_notes": "搭配冲锋衣使用", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "C003", "brand": "虚构演示品牌E", "product_name": "【虚构演示】弹力速干徒步裤-03", "category": "服装", "scene": "多日穿越", "season": "夏秋", "climate": "多雨", "price_cny": "249", "official_url": "https://example.com/demo/C003", "weight_g": "420", "capacity_l": "", "waterproof_rating": "演示防泼水面料", "material": "弹力尼龙", "size_options": "S-XXL", "key_features": "弹力；速干；多口袋", "fit_notes": "适合徒步和穿越", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}], "rules": [{"knowledge_id": "R001", "knowledge_type": "选型规则", "category": "徒步鞋", "scene": "单日徒步", "climate": "多雨", "experience": "新手", "budget_range": "全部预算", "keywords": "徒步鞋;雨天;防滑;防水;合脚", "core_requirements": "优先关注防滑大底、防水或防泼水面料、鞋头保护和包裹感；雨天还要考虑袜子速干、鞋垫排水和徒步后晾干。", "soft_preferences": "轻量、颜色、品牌、外观和搭配。", "avoid_points": "不要只看防水参数而忽略防滑和透气性；不要穿新鞋直接走长线；不要选择过紧鞋码。", "verification_points": "核对防水等级、鞋底材质、鞋楦宽度、尺码表、退换政策和是否适合宽脚或高脚背。", "source_type": "通用户外选购常识整理，Demo样本", "source_note": "具体参数、价格、库存和售后以品牌官方页面或门店为准。", "last_updated": "2026-12-31"}, {"knowledge_id": "R002", "knowledge_type": "选型规则", "category": "徒步鞋", "scene": "多日穿越", "climate": "不确定", "experience": "有一定经验", "budget_range": "中高预算", "keywords": "徒步鞋;负重;支撑;耐磨;磨合", "core_requirements": "负重路线应重视脚踝支撑、鞋底稳定性、耐磨材质、鞋垫缓冲和与背包负重的匹配；新鞋应提前短距离磨合。", "soft_preferences": "重量、品牌、外观、防水膜类型。", "avoid_points": "避免用轻量跑鞋应对重负重复杂地形；避免未磨合就进行多日徒步。", "verification_points": "核对支撑结构、鞋重、鞋楦、替换鞋垫、保修和磨损更换周期。", "source_type": "通用户外选购常识整理，Demo样本", "source_note": "具体参数、价格、库存和售后以品牌官方页面或门店为准。", "last_updated": "2026-12-31"}, {"knowledge_id": "R003", "knowledge_type": "选型规则", "category": "背包", "scene": "单日徒步", "climate": "不确定", "experience": "新手", "budget_range": "全部预算", "keywords": "背包;单日;容量;背负;防雨罩", "core_requirements": "容量应与单日行程匹配，重点看肩带、胸带、腰带贴合度、背部透气、侧袋、水袋仓、收纳分区和防雨罩。", "soft_preferences": "颜色、品牌、自重、外观和附加挂件。", "avoid_points": "不要只看容量数字；不要忽略腰带贴合；不要选择没有防雨和分区收纳的背包。", "verification_points": "核对容量、躯干适配范围、腰带范围、自重、防雨罩是否标配和保修政策。", "source_type": "通用户外选购常识整理，Demo样本", "source_note": "具体参数、价格、库存和售后以品牌官方页面或门店为准。", "last_updated": "2026-12-31"}, {"knowledge_id": "R004", "knowledge_type": "选型规则", "category": "背包", "scene": "2-3天徒步", "climate": "不确定", "experience": "有一定经验", "budget_range": "中高预算", "keywords": "背包;多日;负重;腰带;打包", "core_requirements": "多日背包应按帐篷、睡袋、衣物、食物、水和炊具估算容量；重点看腰带承重、背板框架、压缩带、外挂点和打包重心。", "soft_preferences": "轻量化、品牌、配色、外挂功能。", "avoid_points": "避免容量过大导致过量携带；避免重量全部压在肩膀；避免打包时重物偏离背部。", "verification_points": "核对建议承重、躯干尺码、腰带范围、自重、框架结构和售后保修。", "source_type": "通用户外选购常识整理，Demo样本", "source_note": "具体参数、价格、库存和售后以品牌官方页面或门店为准。", "last_updated": "2026-12-31"}, {"knowledge_id": "R005", "knowledge_type": "选型规则", "category": "冲锋衣", "scene": "单日徒步", "climate": "多雨", "experience": "新手", "budget_range": "全部预算", "keywords": "冲锋衣;防水;透湿;压胶;帽檐", "core_requirements": "多雨场景优先关注防水透湿面料、压胶范围、可调节帽檐、袖口和下摆收紧、拉链防泼水以及内层叠穿空间。", "soft_preferences": "颜色、品牌、版型、附加口袋。", "avoid_points": "不要只看防水指数而忽略透湿性；避免帽子无法配合保暖帽或头盔；避免尺码过紧无法叠穿。", "verification_points": "核对防水和透湿参数、压胶范围、拉链类型、尺码表、洗护方式和售后。", "source_type": "通用户外选购常识整理，Demo样本", "source_note": "具体参数、价格、库存和售后以品牌官方页面或门店为准。", "last_updated": "2026-12-31"}, {"knowledge_id": "R006", "knowledge_type": "选型规则", "category": "冲锋衣", "scene": "多日穿越", "climate": "高海拔低温;强风", "experience": "有一定经验", "budget_range": "中高预算", "keywords": "冲锋衣;防风;分层;保暖;高海拔", "core_requirements": "高海拔或强风环境应采用速干内层、保暖中层、防风防水外层的分层组合；外套需重视帽围、领口、袖口和下摆调节。", "soft_preferences": "轻量化、颜色、品牌、收纳体积。", "avoid_points": "避免把棉质衣物作为核心保暖层；避免只穿单层；避免低估风寒效应。", "verification_points": "核对适用温区、面料、重量、叠穿空间、帽子兼容性和洗护要求。", "source_type": "通用户外选购常识整理，Demo样本", "source_note": "具体参数、价格、库存和售后以品牌官方页面或门店为准。", "last_updated": "2026-12-31"}, {"knowledge_id": "R007", "knowledge_type": "选型规则", "category": "帐篷", "scene": "露营", "climate": "不确定", "experience": "新手", "budget_range": "全部预算", "keywords": "帐篷;露营;防雨;防风;搭建", "core_requirements": "新手露营应按人数和季节选择，重点看防风防雨结构、帐杆强度、地钉风绳、通风设计、搭建难度、收纳重量和配件完整性。", "soft_preferences": "颜色、外观、空间、品牌和附加功能。", "avoid_points": "不要只看低价；不要忽略营地风和降雨；不要忽视帐篷通风导致的结露。", "verification_points": "核对季节适用范围、防水参数、帐杆材质、整帐重量、包装尺寸、配件和退换政策。", "source_type": "通用户外选购常识整理，Demo样本", "source_note": "具体参数、价格、库存和售后以品牌官方页面或门店为准。", "last_updated": "2026-12-31"}, {"knowledge_id": "R008", "knowledge_type": "选型规则", "category": "帐篷", "scene": "多日穿越", "climate": "不确定", "experience": "有一定经验", "budget_range": "中高预算", "keywords": "帐篷;轻量化;抗风;收纳;穿越", "core_requirements": "多日穿越帐篷应平衡重量、收纳体积、抗风结构、空间和搭建速度；轻量化不能以牺牲必要抗风能力为代价。", "soft_preferences": "单双人布局、颜色、品牌、附加收纳。", "avoid_points": "避免盲目追求最轻；避免忽略营地风况和地钉固定条件。", "verification_points": "核对整帐重量、包装尺寸、抗风说明、帐杆和地钉配件、维修替换渠道。", "source_type": "通用户外选购常识整理，Demo样本", "source_note": "具体参数、价格、库存和售后以品牌官方页面或门店为准。", "last_updated": "2026-12-31"}, {"knowledge_id": "R009", "knowledge_type": "选型规则", "category": "服装", "scene": "单日徒步", "climate": "湿热", "experience": "新手", "budget_range": "全部预算", "keywords": "湿热;速干;透气;防晒;补水", "core_requirements": "湿热环境优先选择速干、透气、宽松衣物，配合帽子、防晒和补水安排；避免棉质衣物出汗后长时间贴身。", "soft_preferences": "颜色、款式、品牌和防晒外观。", "avoid_points": "避免穿纯棉衣物长时间徒步；避免暴晒时段无防护；避免补水不足。", "verification_points": "核对面料速干和防晒说明、尺码、洗护方式以及防晒用品使用说明。", "source_type": "通用户外选购常识整理，Demo样本", "source_note": "具体参数、价格、库存和售后以品牌官方页面或门店为准。", "last_updated": "2026-12-31"}, {"knowledge_id": "R010", "knowledge_type": "选型规则", "category": "服装", "scene": "登山", "climate": "强风;高海拔低温", "experience": "有一定经验", "budget_range": "中高预算", "keywords": "强风;高海拔;保暖;分层;备用衣物", "core_requirements": "强风和高海拔环境应准备防风外层、保暖中层、速干内层，以及头部、手部和备用保暖衣物，并提前确认天气和下撤路线。", "soft_preferences": "品牌、颜色、轻量化和外观。", "avoid_points": "避免只根据白天温度判断；避免没有备用保暖层；避免忽视天气突变。", "verification_points": "核对天气预警、路线海拔、避风点、装备温区和备用衣物。", "source_type": "通用户外选购常识整理，Demo样本", "source_note": "具体参数、价格、库存和售后以品牌官方页面或门店为准。", "last_updated": "2026-12-31"}, {"knowledge_id": "R011", "knowledge_type": "预算策略", "category": "全部装备", "scene": "新手入门", "climate": "不确定", "experience": "新手", "budget_range": "500元以内;500-1500元", "keywords": "预算;新手;租赁;二手;优先安全", "core_requirements": "预算有限时优先保障鞋、背包、防雨、保暖、照明和基础急救等安全相关装备，可先租赁、借用或选择可靠二手，再逐步升级。", "soft_preferences": "品牌、外观、颜色和高端功能。", "avoid_points": "避免一次性买齐高端装备；避免为用不到的功能付费；避免忽略尺码和试穿。", "verification_points": "核对租赁或二手成色、清洁、配件完整性、售后和退换条件。", "source_type": "通用户外选购常识整理，Demo样本", "source_note": "具体参数、价格、库存和售后以品牌官方页面或门店为准。", "last_updated": "2026-12-31"}, {"knowledge_id": "R012", "knowledge_type": "售后规则", "category": "全部装备", "scene": "全部场景", "climate": "不确定", "experience": "全部", "budget_range": "全部预算", "keywords": "售后;尺码;退换;保修;官方链接", "core_requirements": "线上购买前核对尺码表、官方商品链接、价格库存、退换时限、尺码更换、保修范围和配件政策；试穿时保留吊牌和包装。", "soft_preferences": "会员权益、赠品、分期和品牌活动。", "avoid_points": "避免剪吊牌后才试穿；避免只凭客服口头承诺；避免不保留商品链接和订单记录。", "verification_points": "核对官方页面、订单截图、保修条款、退换政策和客服答复时间。", "source_type": "通用户外选购常识整理，Demo样本", "source_note": "具体参数、价格、库存和售后以品牌官方页面或门店为准。", "last_updated": "2026-12-31"}]};
+const $ = (s, root=document) => root.querySelector(s);
+const $$ = (s, root=document) => Array.from(root.querySelectorAll(s));
+
+$$(".tab").forEach(tab => tab.addEventListener("click", () => {
+  $$(".tab").forEach(t => t.classList.remove("active"));
+  $$(".panel").forEach(p => p.classList.remove("active"));
+  tab.classList.add("active");
+  $("#" + tab.dataset.tab).classList.add("active");
+}));
+
+const budgetRange = {
+  "500元以内": [0,500],
+  "500–1500元": [500,1500],
+  "1500–3000元": [1500,3000],
+  "3000元以上": [3000,999999]
+};
+const climateTerms = {
+  "多雨": ["雨","防水","防雨","透湿"],
+  "高海拔低温": ["低温","高海拔","保暖","防风","抓绒"],
+  "湿热": ["湿热","透气","速干","防晒"],
+  "戈壁干燥": ["干燥","防风","耐磨"],
+  "强风": ["强风","防风","抗风","压胶"],
+  "不确定": []
+};
+
+function priceOf(p){ return Number((p.price_cny || "").replace(/[^\d.]/g,"")) || 0; }
+function includesAny(hay, terms){ return terms.some(t => hay.includes(t)); }
+function scoreProduct(p, f){
+  let s = 0;
+  const hay = Object.values(p).join(" ");
+  if(f.category && p.category === f.category) s += 10;
+  if(f.scene && (p.scene === f.scene || p.scene.includes(f.scene) || f.scene.includes(p.scene))) s += 7;
+  const ct = climateTerms[f.climate] || [];
+  if(ct.length && includesAny(hay, ct)) s += 4;
+  const range = budgetRange[f.budget];
+  if(range){
+    const price = priceOf(p);
+    if(price >= range[0] && price <= range[1]) s += 5;
+    else if(price < range[0]) s += 1;
+  }
+  if(f.user_need){
+    const need = f.user_need;
+    if(need.includes("雨") && /防水|防雨|压胶/.test(hay)) s += 3;
+    if(need.includes("轻") && Number(p.weight_g || 9999) <= 800) s += 2;
+    if(/负重|背负|能装|容量/.test(need) && /腰带|承重|容量|背负|外挂/.test(hay)) s += 3;
+    if(/保暖|低温|冷/.test(need) && /保暖|抓绒|防风|低温/.test(hay)) s += 3;
+    if(/防滑/.test(need) && /防滑|大底|抓地/.test(hay)) s += 3;
+  }
+  return s;
+}
+function scoreRule(r, f){
+  let s = 0;
+  const hay = Object.values(r).join(" ");
+  if(f.category && (r.category === f.category || r.category === "全部装备")) s += 7;
+  if(f.scene && (r.scene === f.scene || r.scene === "全部场景" || hay.includes(f.scene))) s += 5;
+  const ct = climateTerms[f.climate] || [];
+  if(ct.length && includesAny(hay, ct)) s += 3;
+  if(f.level && hay.includes(f.level)) s += 1;
+  if(f.budget && hay.includes(f.budget)) s += 2;
+  if(f.user_need && includesAny(hay, f.user_need.split(/[，,。；;\s]+/).filter(x => x.length >= 2))) s += 2;
+  return s;
+}
+function retrieve(f){
+  const products = KB.products.map(p => ({type:"商品", id:p.product_id, title:p.product_name, content:Object.entries(p).map(([k,v]) => `${k}: ${v}`).join("；"), score:scoreProduct(p,f), raw:p}));
+  const rules = KB.rules.map(r => ({type:"规则", id:r.knowledge_id, title:`${r.category} / ${r.scene}`, content:Object.entries(r).map(([k,v]) => `${k}: ${v}`).join("；"), score:scoreRule(r,f), raw:r}));
+  const all = products.concat(rules).filter(x => x.score > 0).sort((a,b) => b.score - a.score);
+  if(all.length < 4){
+    const fallback = products.filter(p => f.category === "其他" || p.raw.category === f.category).map(p => ({type:"商品", id:p.product_id, title:p.product_name, content:Object.entries(p).map(([k,v]) => `${k}: ${v}`).join("；"), score:1, raw:p}));
+    return all.concat(fallback).slice(0,4);
+  }
+  return all.slice(0,4);
+}
+function recommendProducts(f){
+  const range = budgetRange[f.budget] || [0,999999];
+  let list = KB.products.filter(p => f.category === "其他" || p.category === f.category);
+  list = list.map(p => ({p, s:scoreProduct(p,f)})).sort((a,b) => b.s - a.s);
+  let matched = list.filter(x => priceOf(x.p) >= range[0] && priceOf(x.p) <= range[1]);
+  let relaxed = false;
+  if(matched.length === 0){ matched = list.slice(0,3); relaxed = true; }
+  return {items: matched.slice(0,3), relaxed};
+}
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function setStep(n){
+  $$(".step").forEach((el,i) => {
+    el.classList.toggle("active", i === n);
+    el.classList.toggle("done", i < n);
+  });
+}
+function delay(ms){ return new Promise(r => setTimeout(r,ms)); }
+
+$("#form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const f = Object.fromEntries(fd.entries());
+  const btn = $("#runBtn");
+  btn.disabled = true; btn.textContent = "正在运行工作流...";
+  $("#emptyState").style.display = "none";
+  $("#output").style.display = "block";
+  $("#output").innerHTML = `<div class="notice">工作流执行中：正在拼接查询词、检索 CSV 知识库并生成演示结果。</div>`;
+  setStep(0); await delay(260);
+  const queryText = [f.category,f.scene,f.level,f.budget,f.climate,f.user_need].filter(Boolean).join(" ");
+  setStep(1); await delay(320);
+  const hits = retrieve(f);
+  setStep(2); await delay(420);
+  const rec = recommendProducts(f);
+  setStep(3); await delay(420);
+  setStep(4);
+  render(f, queryText, hits, rec);
+  btn.disabled = false; btn.textContent = "重新运行选型工作流";
+});
+
+function render(f, queryText, hits, rec){
+  const productCards = rec.items.map(({p,s}) => `
+    <article class="product">
+      <span class="tag product">${esc(p.product_id)} · 虚构样本</span>
+      <h4>${esc(p.product_name)}</h4>
+      <div class="price">¥${esc(p.price_cny)} <span class="muted" style="font-size:12px;font-weight:400">演示价</span></div>
+      <div class="meta">
+        <span>品类：${esc(p.category)} / ${esc(p.scene)}</span>
+        <span>气候：${esc(p.climate)} / 季节：${esc(p.season)}</span>
+        <span>重量：${esc(p.weight_g)}g${p.capacity_l ? " / 容量："+esc(p.capacity_l)+"L" : ""}</span>
+        <span>材质：${esc(p.material)}</span>
+      </div>
+      <div class="features"><strong>功能：</strong>${esc(p.key_features)}<br><strong>适配：</strong>${esc(p.fit_notes)}</div>
+    </article>`).join("");
+  const chunks = hits.map(h => `
+    <div class="chunk">
+      <div class="chunk-head">
+        <span><span class="tag ${h.type==="商品"?"product":""}">${esc(h.type)}</span> <strong>${esc(h.id)}</strong> · ${esc(h.title)}</span>
+        <span class="score">score ${h.score.toFixed(2)}</span>
+      </div>
+      <pre>${esc(h.content)}</pre>
+    </div>`).join("");
+  const climateAdvice = {
+    "多雨":"重点核查防水膜/防泼水面料、压胶、防雨罩和内部防水袋；不要只看外观。",
+    "高海拔低温":"优先考虑保暖分层、防风、背负稳定和备用衣物，低温下水袋可能冻结。",
+    "湿热":"优先透气、速干、轻量化和防晒，避免纯棉贴身衣物。",
+    "戈壁干燥":"关注耐磨、防风、防尘和补水安排。",
+    "强风":"关注防风结构、帽围/袖口/下摆调节、地钉风绳和抗风说明。",
+    "不确定":"先按通用单日徒步场景准备，再根据天气和路线调整。"
+  }[f.climate] || "先确认路线、天气和负重，再确定装备参数。";
+
+  $("#output").innerHTML = `
+    <div class="section-title"><span class="dot"></span>一、需求判断</div>
+    <div class="advice">
+      用户选择 <strong>${esc(f.category)}</strong>，场景为 <strong>${esc(f.scene)}</strong>，经验为 <strong>${esc(f.level)}</strong>，预算 <strong>${esc(f.budget)}</strong>，主要气候为 <strong>${esc(f.climate)}</strong>。
+      ${f.user_need ? `补充诉求：${esc(f.user_need)}。` : ""}
+      <br>当前演示基于 CSV 样本做关键词召回与规则匹配，不代表真实库存或官方推荐。
+    </div>
+
+    <div class="section-title"><span class="dot"></span>二、代码节点生成的 query_text</div>
+    <div class="query-box">${esc(queryText)}</div>
+
+    <div class="section-title"><span class="dot"></span>三、知识检索命中片段（Top ${hits.length}）</div>
+    ${chunks}
+
+    <div class="section-title"><span class="dot"></span>四、候选商品（虚构演示数据）</div>
+    ${rec.relaxed ? `<div class="notice">当前预算区间内没有完全匹配的虚构商品，以下展示接近候选；正式版应提示用户调整预算或筛选条件。</div>` : ""}
+    <div class="product-grid">${productCards || "<div class='muted'>没有匹配商品，请调整品类或预算。</div>"}</div>
+
+    <div class="section-title"><span class="dot"></span>五、选型建议</div>
+    <ul>
+      <li><strong>气候适配：</strong>${esc(climateAdvice)}</li>
+      <li><strong>背负与尺码：</strong>背包/鞋服需核对躯干长度、腰围、鞋楦和尺码表，尽量线下试背、试穿。</li>
+      <li><strong>预算策略：</strong>新手优先保障鞋、背包、防雨、保暖、照明和急救等安全相关装备，不必一次买齐高端功能。</li>
+      <li><strong>参数核实：</strong>价格、库存、重量、容量、防水指数、售后和退换政策以品牌官方页面或门店为准。</li>
+    </ul>
+
+    <div class="section-title"><span class="dot"></span>六、数据与合规说明</div>
+    <div class="notice">本页面商品均为合成样本，编号、品牌、价格和参数仅用于验证 Dify 工作流；不得作为真实商品推荐或迪卡侬官方数据引用。正式 Demo 可替换为合法采集或授权的商品数据，并保留来源链接与采集日期。</div>
+  `;
+}
+</script>
+</body>
+</html>
